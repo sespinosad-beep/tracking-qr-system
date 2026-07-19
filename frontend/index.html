@@ -1,118 +1,1145 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" style="color-scheme: dark;">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Control de Artículos - Sistema QR Tracking</title>
+    <title>Tracking Rosamor — Sistema de Trazabilidad</title>
+    <meta name="description" content="Sistema inteligente de trazabilidad Rosamor con QR, escáner de muelle y tracking GPS en tiempo real.">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Leaflet para el Mapa -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-    <link rel="stylesheet" href="css/style.css">
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <!-- SheetJS para Excel -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.0/package/dist/xlsx.full.min.js"></script>
+
+    <!-- HTML5 QR Code para escanear -->
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+
+    <style>
+        /* ============================
+           DESIGN TOKENS
+        ============================ */
+        :root {
+            --bg-base: #0a0c14;
+            --bg-surface: rgba(255, 255, 255, 0.04);
+            --bg-surface-hover: rgba(255, 255, 255, 0.07);
+            --bg-glass: rgba(255, 255, 255, 0.05);
+            --border: rgba(255, 255, 255, 0.08);
+            --border-active: rgba(99, 102, 241, 0.6);
+
+            --accent: #6366f1;
+            --accent-glow: rgba(99, 102, 241, 0.25);
+            --accent-hover: #818cf8;
+            --success: #10b981;
+            --success-glow: rgba(16, 185, 129, 0.2);
+            --warning: #f59e0b;
+            --warning-glow: rgba(245, 158, 11, 0.2);
+            --danger: #ef4444;
+            --danger-glow: rgba(239, 68, 68, 0.2);
+
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --text-muted: #475569;
+
+            --radius-sm: 8px;
+            --radius-md: 14px;
+            --radius-lg: 20px;
+            --radius-xl: 28px;
+
+            --shadow-glow: 0 0 40px rgba(99, 102, 241, 0.1);
+            --shadow-card: 0 8px 32px rgba(0, 0, 0, 0.4);
+        }
+
+        /* ============================
+           RESET & BASE
+        ============================ */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background-color: var(--bg-base);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* Animated background mesh */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(ellipse 80% 60% at 20% -10%, rgba(99, 102, 241, 0.12) 0%, transparent 60%),
+                radial-gradient(ellipse 60% 50% at 80% 110%, rgba(16, 185, 129, 0.08) 0%, transparent 60%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* ============================
+           SCROLLBAR
+        ============================ */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.18); }
+
+        /* ============================
+           LAYOUT
+        ============================ */
+        .app-wrapper {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* ============================
+           HEADER / NAV
+        ============================ */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            background: rgba(10, 12, 20, 0.8);
+            border-bottom: 1px solid var(--border);
+            padding: 0 32px;
+        }
+
+        .header-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+            max-width: 1280px;
+            margin: 0 auto;
+            height: 64px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+        }
+
+        .logo-icon {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--accent) 0%, #8b5cf6 100%);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+            box-shadow: 0 4px 16px var(--accent-glow);
+        }
+
+        .logo-text {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: -0.02em;
+        }
+
+        .logo-badge {
+            font-size: 10px;
+            font-weight: 600;
+            color: var(--accent);
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+
+        /* NAV TABS */
+        nav {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .tab-btn {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            padding: 7px 16px;
+            background: transparent;
+            border: none;
+            border-radius: var(--radius-sm);
+            color: var(--text-secondary);
+            font-family: inherit;
+            font-size: 13.5px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: color 0.2s, background 0.2s;
+            white-space: nowrap;
+        }
+
+        .tab-btn:hover {
+            color: var(--text-primary);
+            background: var(--bg-surface-hover);
+        }
+
+        .tab-btn.tab-active {
+            color: var(--text-primary);
+            background: var(--bg-surface-hover);
+        }
+
+        .tab-btn.tab-active::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 12px;
+            right: 12px;
+            height: 2px;
+            background: linear-gradient(90deg, var(--accent), #8b5cf6);
+            border-radius: 99px;
+        }
+
+        .tab-btn .tab-icon {
+            font-size: 15px;
+            line-height: 1;
+        }
+
+        /* ============================
+           MAIN CONTENT
+        ============================ */
+        main {
+            flex: 1;
+            max-width: 1280px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 40px 32px;
+        }
+
+        .tab-content { display: none; }
+        .tab-content.tab-visible {
+            display: block;
+            animation: fadeSlideIn 0.3s ease forwards;
+        }
+
+        @keyframes fadeSlideIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ============================
+           PAGE HEADERS
+        ============================ */
+        .page-title {
+            font-size: 26px;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            color: var(--text-primary);
+            margin-bottom: 6px;
+        }
+
+        .page-subtitle {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 32px;
+        }
+
+        /* ============================
+           CARDS / GLASS PANELS
+        ============================ */
+        .card {
+            background: var(--bg-glass);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            box-shadow: var(--shadow-card);
+            transition: border-color 0.2s;
+        }
+
+        .card:hover {
+            border-color: rgba(255,255,255,0.12);
+        }
+
+        .card-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.07em;
+            margin-bottom: 12px;
+        }
+
+        /* ============================
+           STAT CARDS (DASHBOARD)
+        ============================ */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: var(--bg-glass);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            border-color: rgba(255,255,255,0.14);
+            box-shadow: var(--shadow-card), var(--shadow-glow);
+        }
+
+        .stat-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        .stat-value {
+            font-size: 42px;
+            font-weight: 800;
+            letter-spacing: -0.04em;
+            line-height: 1;
+        }
+
+        .stat-value.accent  { color: var(--accent); }
+        .stat-value.success { color: var(--success); }
+        .stat-value.danger  { color: var(--danger); }
+
+        .stat-icon {
+            font-size: 22px;
+            margin-bottom: 4px;
+        }
+
+        /* ============================
+           PROGRESS BAR
+        ============================ */
+        .progress-container {
+            margin-bottom: 20px;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 10px;
+        }
+
+        .progress-label {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        .progress-pct {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        .progress-track {
+            height: 8px;
+            background: rgba(255,255,255,0.06);
+            border-radius: 99px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 99px;
+            background: linear-gradient(90deg, var(--accent), #8b5cf6);
+            box-shadow: 0 0 12px var(--accent-glow);
+            transition: width 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+            width: 0%;
+        }
+
+        /* ============================
+           BUTTONS
+        ============================ */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-family: inherit;
+            font-size: 13.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.15s, box-shadow 0.15s, opacity 0.15s;
+        }
+
+        .btn:active { transform: scale(0.97); }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent), #8b5cf6);
+            color: #fff;
+            box-shadow: 0 4px 16px var(--accent-glow);
+        }
+
+        .btn-primary:hover {
+            box-shadow: 0 6px 24px rgba(99, 102, 241, 0.4);
+            opacity: 0.9;
+        }
+
+        .btn-danger {
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: var(--danger);
+        }
+
+        .btn-danger:hover {
+            background: rgba(239, 68, 68, 0.25);
+            box-shadow: 0 4px 16px var(--danger-glow);
+        }
+
+        .btn-warning {
+            background: rgba(245, 158, 11, 0.15);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            color: var(--warning);
+        }
+
+        .btn-warning:hover {
+            background: rgba(245, 158, 11, 0.25);
+            box-shadow: 0 4px 16px var(--warning-glow);
+        }
+
+        .btn-success {
+            background: rgba(16, 185, 129, 0.15);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            color: var(--success);
+        }
+
+        .btn-success:hover {
+            background: rgba(16, 185, 129, 0.25);
+            box-shadow: 0 4px 16px var(--success-glow);
+        }
+
+        .btn-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        /* ============================
+           FILE INPUT
+        ============================ */
+        .file-drop {
+            border: 2px dashed var(--border);
+            border-radius: var(--radius-lg);
+            padding: 40px 24px;
+            text-align: center;
+            cursor: pointer;
+            transition: border-color 0.2s, background 0.2s;
+            position: relative;
+        }
+
+        .file-drop:hover {
+            border-color: var(--accent);
+            background: var(--accent-glow);
+        }
+
+        .file-drop input[type="file"] {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            cursor: pointer;
+            width: 100%;
+            height: 100%;
+        }
+
+        .file-drop-icon { font-size: 40px; margin-bottom: 12px; }
+        .file-drop-text { font-size: 15px; font-weight: 600; color: var(--text-primary); }
+        .file-drop-sub  { font-size: 13px; color: var(--text-muted); margin-top: 4px; }
+
+        .file-drop code {
+            background: rgba(255,255,255,0.06);
+            border-radius: 4px;
+            padding: 1px 6px;
+            font-size: 12px;
+            color: var(--accent-hover);
+        }
+
+        /* ============================
+           TABLE
+        ============================ */
+        .table-wrapper {
+            overflow-x: auto;
+            border-radius: var(--radius-md);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13.5px;
+        }
+
+        thead th {
+            padding: 12px 16px;
+            text-align: left;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-muted);
+            border-bottom: 1px solid var(--border);
+            white-space: nowrap;
+        }
+
+        tbody tr {
+            border-bottom: 1px solid rgba(255,255,255,0.04);
+            transition: background 0.15s;
+        }
+
+        tbody tr:last-child { border-bottom: none; }
+
+        tbody tr:hover { background: var(--bg-surface-hover); }
+
+        tbody td {
+            padding: 13px 16px;
+            color: var(--text-secondary);
+            vertical-align: middle;
+        }
+
+        tbody td:first-child {
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            color: var(--text-muted);
+            letter-spacing: 0.02em;
+        }
+
+        /* STATUS BADGE */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 10px;
+            border-radius: 99px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+        }
+
+        .badge::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .badge-loaded {
+            background: var(--success-glow);
+            color: var(--success);
+            border: 1px solid rgba(16, 185, 129, 0.25);
+        }
+
+        .badge-loaded::before { background: var(--success); box-shadow: 0 0 6px var(--success); }
+
+        .badge-pending {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+
+        .badge-pending::before { background: var(--danger); }
+
+        /* ============================
+           SCANNER TAB
+        ============================ */
+        .scanner-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .scanner-grid { grid-template-columns: 1fr; }
+        }
+
+        #reader {
+            width: 100%;
+            max-width: 380px;
+            margin: 0 auto;
+            border-radius: var(--radius-md);
+            overflow: hidden;
+        }
+
+        /* Override html5-qrcode internal styles */
+        #reader video { border-radius: var(--radius-md) !important; }
+        #reader > div > div { border-radius: var(--radius-md) !important; }
+
+        .scan-log {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-height: 340px;
+            overflow-y: auto;
+        }
+
+        .scan-log li {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 14px;
+            border-radius: var(--radius-sm);
+            font-size: 13px;
+            font-weight: 500;
+            animation: slideIn 0.3s ease;
+            border: 1px solid transparent;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-10px); }
+            to   { opacity: 1; transform: translateX(0); }
+        }
+
+        .scan-log li.log-success {
+            background: var(--success-glow);
+            color: var(--success);
+            border-color: rgba(16, 185, 129, 0.2);
+        }
+
+        .scan-log li.log-warning {
+            background: var(--warning-glow);
+            color: var(--warning);
+            border-color: rgba(245, 158, 11, 0.2);
+        }
+
+        .scan-log li.log-error {
+            background: var(--danger-glow);
+            color: var(--danger);
+            border-color: rgba(239, 68, 68, 0.2);
+        }
+
+        .scan-log li.log-empty {
+            color: var(--text-muted);
+            font-style: italic;
+            background: transparent;
+        }
+
+        /* ============================
+           MAP TAB
+        ============================ */
+        #map {
+            height: 460px;
+            width: 100%;
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            filter: brightness(0.85) saturate(1.2);
+        }
+
+        /* ============================
+           TOAST NOTIFICATIONS
+        ============================ */
+        #toast-container {
+            position: fixed;
+            bottom: 28px;
+            right: 28px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            pointer-events: none;
+        }
+
+        .toast {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 20px;
+            background: rgba(20, 22, 32, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            box-shadow: 0 16px 48px rgba(0,0,0,0.5);
+            font-size: 13.5px;
+            font-weight: 500;
+            color: var(--text-primary);
+            min-width: 280px;
+            pointer-events: all;
+            animation: toastIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        .toast.toast-exit {
+            animation: toastOut 0.25s ease forwards;
+        }
+
+        .toast-icon { font-size: 18px; flex-shrink: 0; }
+
+        @keyframes toastIn {
+            from { opacity: 0; transform: translateX(20px) scale(0.95); }
+            to   { opacity: 1; transform: translateX(0) scale(1); }
+        }
+
+        @keyframes toastOut {
+            from { opacity: 1; transform: translateX(0); }
+            to   { opacity: 0; transform: translateX(20px); }
+        }
+
+        /* ============================
+           DIVIDER
+        ============================ */
+        .section-divider {
+            height: 1px;
+            background: var(--border);
+            margin: 24px 0;
+        }
+
+        /* ============================
+           RESPONSIVE
+        ============================ */
+        @media (max-width: 640px) {
+            header { padding: 0 16px; }
+            .header-inner { height: 56px; }
+            nav { gap: 0; }
+            .tab-btn { padding: 6px 10px; font-size: 12px; }
+            .tab-btn span.tab-label { display: none; }
+            main { padding: 24px 16px; }
+            .page-title { font-size: 20px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
 </head>
 <body>
-    <!-- Navegación -->
-    <nav class="navbar">
-        <div class="container">
-            <div class="navbar-content">
-                <h1>📦 Sistema QR Tracking</h1>
-                <div class="nav-buttons">
-                    <button onclick="mostrarSeccion('articulos')" class="nav-btn active">📋 Artículos</button>
-                    <button onclick="mostrarSeccion('mapa')" class="nav-btn">🗺️ Mapa</button>
-                    <button onclick="mostrarFormulario()" class="nav-btn btn-primary">➕ Nuevo</button>
+<div id="toast-container" role="status" aria-live="polite"></div>
+
+<div class="app-wrapper">
+    <!-- ══════════════ HEADER ══════════════ -->
+    <header>
+        <div class="header-inner">
+            <a class="logo" href="#" aria-label="TrackMuebles Pro inicio">
+                <div class="logo-icon" aria-hidden="true">📦</div>
+                <div>
+                    <div class="logo-text">Tracking Rosamor</div>
+                    <div class="logo-badge">Trazabilidad</div>
+                </div>
+            </a>
+
+            <nav role="tablist" aria-label="Secciones principales">
+                <button onclick="showTab('dashboard')" id="btn-dashboard"
+                        class="tab-btn tab-active" role="tab" aria-selected="true" aria-controls="tab-dashboard">
+                    <span class="tab-icon" aria-hidden="true">📊</span>
+                    <span class="tab-label">Dashboard</span>
+                </button>
+                <button onclick="showTab('upload')" id="btn-upload"
+                        class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-upload">
+                    <span class="tab-icon" aria-hidden="true">📂</span>
+                    <span class="tab-label">Excel</span>
+                </button>
+                <button onclick="showTab('scanner')" id="btn-scanner"
+                        class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-scanner">
+                    <span class="tab-icon" aria-hidden="true">📷</span>
+                    <span class="tab-label">Escáner</span>
+                </button>
+                <button onclick="showTab('map')" id="btn-map"
+                        class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-map">
+                    <span class="tab-icon" aria-hidden="true">🗺️</span>
+                    <span class="tab-label">Mapa</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- ══════════════ MAIN ══════════════ -->
+    <main>
+
+        <!-- ─── TAB 1: DASHBOARD ─── -->
+        <section id="tab-dashboard" class="tab-content tab-visible" role="tabpanel" aria-labelledby="btn-dashboard">
+            <h1 class="page-title">Panel de Control</h1>
+            <p class="page-subtitle">Estado en tiempo real de la operación de carga</p>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon" aria-hidden="true">📋</div>
+                    <div class="stat-label">Total artículos</div>
+                    <div id="stat-total" class="stat-value accent">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon" aria-hidden="true">✅</div>
+                    <div class="stat-label">Cargados en camión</div>
+                    <div id="stat-loaded" class="stat-value success">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon" aria-hidden="true">⚠️</div>
+                    <div class="stat-label">Faltantes</div>
+                    <div id="stat-missing" class="stat-value danger">0</div>
                 </div>
             </div>
-        </div>
-    </nav>
 
-    <div class="container">
-        <!-- Modal Nuevo Artículo -->
-        <div id="formulario" class="modal" style="display:none;">
-            <div class="modal-content">
-                <span class="close" onclick="cerrarFormulario()">&times;</span>
-                <h2>Crear Nuevo Artículo</h2>
-                <form id="nuevoArticuloForm" onsubmit="crearArticulo(event)">
-                    <div class="form-group">
-                        <label for="nombre">Nombre del Artículo *</label>
-                        <input type="text" id="nombre" placeholder="Ej: Paquete A" required>
+            <div class="card">
+                <h2 class="card-title">Progreso de carga</h2>
+                <div class="progress-container">
+                    <div class="progress-header">
+                        <span class="progress-label">Estado del camión</span>
+                        <span id="progress-pct" class="progress-pct">0%</span>
                     </div>
-                    <div class="form-group">
-                        <label for="codigo">Código Único *</label>
-                        <input type="text" id="codigo" placeholder="Ej: PKG001" required>
+                    <div class="progress-track" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" aria-label="Progreso de carga">
+                        <div id="progress-bar" class="progress-fill"></div>
                     </div>
-                    <div class="form-group">
-                        <label for="ubicacion">Ubicación</label>
-                        <input type="text" id="ubicacion" placeholder="Ej: Almacén Madrid">
-                    </div>
-                    <div class="form-group">
-                        <label for="cantidad">Cantidad</label>
-                        <input type="number" id="cantidad" value="1" min="1">
-                    </div>
-                    <div class="form-group">
-                        <label for="descripcion">Descripción</label>
-                        <textarea id="descripcion" placeholder="Detalles del artículo..."></textarea>
-                    </div>
-                    <button type="submit" class="btn-submit">Crear Artículo</button>
-                </form>
-                <div id="qrContainer" class="qr-resultado"></div>
-            </div>
-        </div>
-
-        <!-- Sección Artículos -->
-        <section id="articulos" class="seccion active">
-            <div class="seccion-header">
-                <h2>Artículos Registrados</h2>
-                <div class="filtros">
-                    <select id="filtroEstado" onchange="filtrarArticulos()">
-                        <option value="">Todos los estados</option>
-                        <option value="en_almacen">En Almacén</option>
-                        <option value="en_transito">En Tránsito</option>
-                        <option value="entregado">Entregado</option>
-                        <option value="perdido">Perdido</option>
-                    </select>
-                    <input type="text" id="buscarCodigo" placeholder="Buscar por código..." onkeyup="buscarArticulos()">
                 </div>
+                <div class="section-divider"></div>
+                <button id="btn-close-truck" onclick="finishLoading()" class="btn btn-danger">
+                    🚫 Cerrar puertas del camión (Validar)
+                </button>
             </div>
-            <div id="articulosList" class="grid-articulos"></div>
         </section>
 
-        <!-- Sección Mapa -->
-        <section id="mapa" class="seccion" style="display:none;">
-            <h2>Tracking en Tiempo Real - Península Ibérica</h2>
-            <div id="map" class="mapa-container"></div>
-            <div id="leyenda-mapa" class="leyenda-mapa">
-                <div class="leyenda-item">
-                    <span class="marcador marcador-almacen"></span>
-                    <span>En Almacén</span>
+        <!-- ─── TAB 2: UPLOAD EXCEL ─── -->
+        <section id="tab-upload" class="tab-content" role="tabpanel" aria-labelledby="btn-upload">
+            <h1 class="page-title">Importar Pedido</h1>
+            <p class="page-subtitle">Carga tu hoja Excel con los artículos del pedido</p>
+
+            <div class="card" style="margin-bottom: 20px;">
+                <div class="file-drop" id="file-drop-zone">
+                    <input type="file" id="excel-file" accept=".xlsx, .xls" aria-label="Selecciona archivo Excel">
+                    <div class="file-drop-icon" aria-hidden="true">📊</div>
+                    <div class="file-drop-text">Arrastra tu Excel aquí o haz clic para seleccionar</div>
+                    <div class="file-drop-sub">Columnas requeridas: <code>ID</code> · <code>Articulo</code> · <code>Destino</code></div>
                 </div>
-                <div class="leyenda-item">
-                    <span class="marcador marcador-transito"></span>
-                    <span>En Tránsito</span>
-                </div>
-                <div class="leyenda-item">
-                    <span class="marcador marcador-entregado"></span>
-                    <span>Entregado</span>
-                </div>
-                <div class="leyenda-item">
-                    <span class="marcador marcador-perdido"></span>
-                    <span>Perdido</span>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title">Artículos del pedido</h2>
+                <div class="table-wrapper">
+                    <table aria-label="Listado de artículos del pedido">
+                        <thead>
+                            <tr>
+                                <th scope="col">ID / QR</th>
+                                <th scope="col">Artículo</th>
+                                <th scope="col">Destino</th>
+                                <th scope="col">Estado</th>
+                            </tr>
+                        </thead>
+                        <tbody id="items-table-body">
+                            <tr>
+                                <td colspan="4" style="text-align:center; padding: 40px; color: var(--text-muted);">
+                                    Sin datos — carga un archivo Excel para comenzar
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
                 </div>
             </div>
         </section>
-    </div>
 
-    <!-- Modal Detalle Tracking -->
-    <div id="modalTracking" class="modal" style="display:none;">
-        <div class="modal-content modal-grande">
-            <span class="close" onclick="cerrarModalTracking()">&times;</span>
-            <h2 id="trackingTitulo">Tracking del Artículo</h2>
-            <div id="trackingRuta" class="tracking-ruta"></div>
-            <div id="trackingHistorial" class="tracking-historial"></div>
-        </div>
-    </div>
+        <!-- ─── TAB 3: SCANNER ─── -->
+        <section id="tab-scanner" class="tab-content" role="tabpanel" aria-labelledby="btn-scanner">
+            <h1 class="page-title">Punto de Control</h1>
+            <p class="page-subtitle">Escanea el QR de cada bulto al cargarlo en el camión</p>
 
-    <!-- Toast Notificaciones -->
-    <div id="toast" class="toast"></div>
+            <div class="scanner-grid">
+                <div class="card" style="display:flex; flex-direction:column; align-items:center; gap:16px;">
+                    <h2 class="card-title" style="align-self:flex-start;">Cámara de escaneo</h2>
+                    <div id="reader"></div>
+                    <p style="font-size:13px; color: var(--text-muted); text-align:center;">
+                        Apunta la cámara al código QR de la etiqueta del mueble
+                    </p>
+                </div>
 
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    <script src="js/main.js"></script>
-    <script src="js/map.js"></script>
+                <div class="card">
+                    <h2 class="card-title">Registro de escaneos</h2>
+                    <ul id="scan-log" class="scan-log" aria-label="Historial de escaneos QR">
+                        <li class="log-empty">Esperando escaneos…</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- ─── TAB 4: MAP ─── -->
+        <section id="tab-map" class="tab-content" role="tabpanel" aria-labelledby="btn-map">
+            <h1 class="page-title">Tracking en Ruta</h1>
+            <p class="page-subtitle">Seguimiento GPS del camión en tiempo real · Ruta España</p>
+
+            <div class="card" style="padding: 12px; margin-bottom: 16px;">
+                <div id="map" aria-label="Mapa de tracking del camión"></div>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title">Simulación de estados</h2>
+                <div class="btn-row">
+                    <button onclick="simulateTransit()" class="btn btn-warning">
+                        🚚 Simular camión en ruta
+                    </button>
+                    <button onclick="simulateDelivery()" class="btn btn-success">
+                        📦 Simular entrega final
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+</div><!-- /.app-wrapper -->
+
+<!-- ══════════════ JAVASCRIPT ══════════════ -->
+<script>
+    // ─── ESTADO GLOBAL ───
+    const appState = {
+        items: [],
+        scannedIds: new Set(),
+        truckStatus: 'loading'
+    };
+
+    // ─── UTILIDADES: TOAST ───
+    function showToast(message, type = 'info') {
+        const icons = { success: '✅', warning: '⚠️', error: '❌', info: 'ℹ️' };
+        const container = document.getElementById('toast-container');
+        const toast = document.createElement('div');
+        toast.className = 'toast';
+        toast.innerHTML = `<span class="toast-icon" aria-hidden="true">${icons[type]}</span><span>${message}</span>`;
+        container.appendChild(toast);
+        setTimeout(() => {
+            toast.classList.add('toast-exit');
+            toast.addEventListener('animationend', () => toast.remove());
+        }, 3500);
+    }
+
+    // ─── NAVEGACIÓN ───
+    function showTab(tabName) {
+        document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('tab-visible'));
+        document.querySelectorAll('.tab-btn').forEach(el => {
+            el.classList.remove('tab-active');
+            el.setAttribute('aria-selected', 'false');
+        });
+
+        document.getElementById(`tab-${tabName}`).classList.add('tab-visible');
+        const btn = document.getElementById(`btn-${tabName}`);
+        btn.classList.add('tab-active');
+        btn.setAttribute('aria-selected', 'true');
+
+        if (tabName === 'map')     initMap();
+        if (tabName === 'scanner') startScanner();
+        if (tabName !== 'scanner') stopScanner();
+    }
+
+    // ─── 1. LECTURA DE EXCEL ───
+    document.getElementById('excel-file').addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        const fileReader = new FileReader();
+        fileReader.onload = function(e) {
+            const data = new Uint8Array(e.target.result);
+            const workbook = XLSX.read(data, { type: 'array' });
+            const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+            const jsonData = XLSX.utils.sheet_to_json(firstSheet);
+
+            appState.items = jsonData.map(row => ({
+                id: row['ID'] || row['id'] || Math.random().toString(36).substr(2, 9),
+                name: row['Articulo'] || row['articulo'] || 'Sin nombre',
+                destination: row['Destino'] || row['destino'] || 'Desconocido',
+                status: 'PENDING'
+            }));
+
+            renderTable();
+            updateDashboard();
+            showToast(`${appState.items.length} artículos cargados correctamente`, 'success');
+
+            // Visual feedback on file drop zone
+            const label = document.querySelector('.file-drop-text');
+            label.textContent = `✓ ${file.name}`;
+        };
+        fileReader.readAsArrayBuffer(file);
+    });
+
+    function renderTable() {
+        const tbody = document.getElementById('items-table-body');
+        if (appState.items.length === 0) {
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="4" style="text-align:center; padding:40px; color:var(--text-muted);">
+                        Sin datos — carga un archivo Excel para comenzar
+                    </td>
+                </tr>`;
+            return;
+        }
+
+        tbody.innerHTML = appState.items.map(item => {
+            const badgeClass = item.status === 'LOADED' ? 'badge-loaded' : 'badge-pending';
+            const badgeText  = item.status === 'LOADED' ? 'Cargado'      : 'Falta';
+            return `
+                <tr>
+                    <td>${item.id}</td>
+                    <td style="color:var(--text-primary); font-weight:500;">${item.name}</td>
+                    <td>${item.destination}</td>
+                    <td><span class="badge ${badgeClass}">${badgeText}</span></td>
+                </tr>`;
+        }).join('');
+    }
+
+    // ─── 2. ESCANER QR ───
+    let html5QrCode = null;
+
+    function startScanner() {
+        if (html5QrCode && html5QrCode.isScanning) return;
+
+        html5QrCode = new Html5Qrcode("reader");
+        const config = { fps: 10, qrbox: { width: 240, height: 240 }, aspectRatio: 1.0 };
+
+        html5QrCode.start(
+            { facingMode: "environment" },
+            config,
+            (decodedText) => {
+                handleScan(decodedText);
+                if (navigator.vibrate) navigator.vibrate(200);
+            },
+            () => {}
+        ).catch(err => {
+            document.getElementById('reader').innerHTML =
+                `<p style="color:var(--danger);text-align:center;padding:24px;font-size:13px;">
+                    Error de cámara. Asegúrate de estar en HTTPS o localhost.<br><small>${err}</small>
+                </p>`;
+        });
+    }
+
+    function stopScanner() {
+        if (html5QrCode && html5QrCode.isScanning) {
+            html5QrCode.stop().catch(() => {});
+        }
+    }
+
+    function handleScan(qrCodeText) {
+        const item = appState.items.find(i => i.id === qrCodeText);
+        const log = document.getElementById('scan-log');
+
+        // Remove placeholder
+        const placeholder = log.querySelector('.log-empty');
+        if (placeholder) placeholder.remove();
+
+        let li = document.createElement('li');
+
+        if (item) {
+            if (item.status === 'LOADED') {
+                li.className = 'log-warning';
+                li.textContent = `⚠️ ${item.name} ya estaba cargado`;
+            } else {
+                item.status = 'LOADED';
+                appState.scannedIds.add(item.id);
+                li.className = 'log-success';
+                li.textContent = `✅ ${item.name}`;
+            }
+        } else {
+            li.className = 'log-error';
+            li.textContent = `❌ QR desconocido: ${qrCodeText}`;
+        }
+
+        log.insertBefore(li, log.firstChild);
+        renderTable();
+        updateDashboard();
+    }
+
+    // ─── 3. DASHBOARD ───
+    function updateDashboard() {
+        const total   = appState.items.length;
+        const loaded  = appState.items.filter(i => i.status === 'LOADED').length;
+        const missing = total - loaded;
+        const pct     = total > 0 ? Math.round((loaded / total) * 100) : 0;
+
+        document.getElementById('stat-total').textContent   = total;
+        document.getElementById('stat-loaded').textContent  = loaded;
+        document.getElementById('stat-missing').textContent = missing;
+
+        const bar   = document.getElementById('progress-bar');
+        const pctEl = document.getElementById('progress-pct');
+        const track = bar.parentElement;
+
+        bar.style.width = `${pct}%`;
+        pctEl.textContent = `${pct}%`;
+        track.setAttribute('aria-valuenow', pct);
+    }
+
+    function finishLoading() {
+        const missing = appState.items.filter(i => i.status !== 'LOADED');
+        if (missing.length > 0) {
+            const names = missing.map(i => `• ${i.name} (ID: ${i.id})`).join('\n');
+            showToast(`🚫 Faltan ${missing.length} artículos. No se puede cerrar el camión.`, 'error');
+            setTimeout(() => {
+                alert(`🚫 BLOQUEO DE SEGURIDAD\n\nFaltan ${missing.length} artículos:\n\n${names}`);
+            }, 100);
+        } else {
+            appState.truckStatus = 'in_transit';
+            showToast('✅ Carga al 100 %. El camión puede salir.', 'success');
+        }
+    }
+
+    // ─── 4. MAPA ───
+    let map = null, truckMarker = null;
+
+    function initMap() {
+        if (map) return;
+
+        map = L.map('map').setView([40.4168, -3.7038], 6);
+
+        // Capa base IGN España (cartografía en castellano)
+        L.tileLayer('https://www.ign.es/wmts/ign-base?request=getTile&service=WMTS&VERSION=1.0.0&Layer=IGNBaseTodo&style=default&format=image/png&TILEMATRIXSET=GoogleMapsCompatible&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}', {
+            attribution: '© <a href="https://www.ign.es" target="_blank">IGN España</a> · © OpenStreetMap contributors',
+            maxZoom: 17,
+            tileSize: 256
+        }).addTo(map);
+
+        const warehouseIcon = L.divIcon({ html: '<div style="font-size:26px;line-height:1;">🏭</div>', className: '', iconSize: [30, 30], iconAnchor: [15, 15] });
+        const clientIcon    = L.divIcon({ html: '<div style="font-size:26px;line-height:1;">🏠</div>', className: '', iconSize: [30, 30], iconAnchor: [15, 15] });
+        const truckIcon     = L.divIcon({ html: '<div style="font-size:26px;line-height:1;">🚚</div>', className: '', iconSize: [30, 30], iconAnchor: [15, 15] });
+
+        L.marker([40.4168, -3.7038], { icon: warehouseIcon }).addTo(map).bindPopup('<b>Almacén Central</b><br>Madrid');
+        L.marker([41.3851,  2.1734], { icon: clientIcon    }).addTo(map).bindPopup('<b>Cliente Final</b><br>Barcelona');
+        truckMarker = L.marker([40.4168, -3.7038], { icon: truckIcon }).addTo(map).bindPopup('🚚 Camión de reparto');
+
+        L.polyline([[40.4168, -3.7038], [41.3851, 2.1734]], {
+            color: '#6366f1', weight: 2.5, dashArray: '8 6', opacity: 0.7
+        }).addTo(map);
+    }
+
+    function simulateTransit() {
+        if (!map) initMap();
+        truckMarker.setLatLng([41.6488, -0.8891]).bindPopup('🚚 En tránsito · Zaragoza').openPopup();
+        showToast('Camión en tránsito por Zaragoza', 'info');
+    }
+
+    function simulateDelivery() {
+        if (!map) initMap();
+        truckMarker.setLatLng([41.3851, 2.1734]).bindPopup('✅ ¡Entregado en Barcelona!').openPopup();
+        showToast('¡Entrega completada en Barcelona!', 'success');
+    }
+
+    // ─── INIT ───
+    updateDashboard();
+</script>
 </body>
 </html>
