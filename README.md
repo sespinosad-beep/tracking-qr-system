@@ -1,179 +1,163 @@
-# 📦 Sistema de Control de Artículos con QR - Tracking Peninsula Ibérica
+# 📦 Sistema QR Tracking
 
-Aplicación web completa para gestionar artículos, generar códigos QR y rastrear su ubicación en tiempo real a través de la Península Ibérica.
+**Sistema web completo para tracking de artículos mediante códigos QR en tiempo real**
 
-## 🎯 Características
+## 🚀 Características
 
-- ✅ **Generación de códigos QR** para cada artículo
-- ✅ **Base de datos basada en Excel** para importación/exportación
-- ✅ **Tracking en tiempo real** con mapa interactivo
-- ✅ **Visualización de ruta** del camión en la Península Ibérica
-- ✅ **Estados de artículos**: En almacén, En tránsito, Entregado, Perdido
-- ✅ **Historial completo** de movimientos
-- ✅ **Interfaz responsiva** para web y móvil
+✅ **Gestión de Artículos**
+- Crear, editar y eliminar artículos
+- Asignar códigos QR únicos
+- Seguimiento de estado (En almacén, En tránsito, Entregado, Perdido)
+- Descripción y cantidad de artículos
 
-## 📋 Estructura del Proyecto
+✅ **Códigos QR**
+- Generación automática de códigos QR
+- Descargar QR en formato PNG
+- Códigos únicos por artículo
 
-```
-tracking-qr-system/
-├── backend/
-│   ├── app.py                 # Servidor principal Flask
-│   ├── config.py              # Configuración de la aplicación
-│   ├── models.py              # Modelos de base de datos
-│   ├── requirements.txt        # Dependencias Python
-│   ├── routes/
-│   │   ├── articulos.py       # Rutas para gestión de artículos
-│   │   ├── tracking.py        # Rutas para tracking
-│   │   └── qr.py              # Generación de códigos QR
-│   └── database/
-│       └── excel_handler.py   # Manejo de archivos Excel
-├── frontend/
-│   ├── index.html             # Página principal
-│   ├── css/
-│   │   └── style.css          # Estilos globales
-│   ├── js/
-│   │   ├── main.js            # Lógica principal
-│   │   ├── qr.js              # Manejo de QR
-│   │   └── map.js             # Mapa con Leaflet
-│   └── assets/                # Imágenes y recursos
-├── data/
-│   └── articulos.xlsx         # Plantilla de datos Excel
-├── .gitignore
-└── README.md
-```
+✅ **Tracking en Tiempo Real**
+- Mapa interactivo de la Península Ibérica
+- Visualización de ubicaciones en tiempo real
+- Historial completo de movimientos
+- Alertas y notificaciones
 
-## 🚀 Instalación y Ejecución
+✅ **Filtrado y Búsqueda**
+- Filtrar por estado
+- Búsqueda por código de artículo
+- Vista en grid responsive
 
-### Backend (Python)
-
-1. **Instala las dependencias:**
-```bash
-cd backend
-pip install -r requirements.txt
-```
-
-2. **Ejecuta el servidor:**
-```bash
-python app.py
-```
-
-El servidor estará disponible en `http://localhost:5000`
-
-### Frontend (Web)
-
-1. **Abre en tu navegador:**
-```bash
-cd frontend
-# Abre index.html directamente o usa un servidor local
-python -m http.server 8000
-```
-
-Accede a `http://localhost:8000`
-
-## 📊 Base de Datos Excel
-
-La plantilla `data/articulos.xlsx` debe tener las siguientes columnas:
-
-| nombre | código | ubicacion | cantidad | estado |
-|--------|--------|-----------|----------|--------|
-| Paquete A | PKG001 | Almacén 1 | 5 | en_almacen |
-| Paquete B | PKG002 | Almacén 2 | 3 | en_almacen |
-
-## 🗺️ Mapa de Tracking
-
-El sistema incluye un mapa interactivo que:
-- Muestra la ubicación actual de cada artículo
-- Rastrea el recorrido del camión
-- Utiliza coordenadas GPS en tiempo real
-- Se enfoca en la Península Ibérica
-
-## 📱 API Endpoints
-
-### Artículos
-- `GET /api/articulos` - Obtener todos los artículos
-- `POST /api/articulos` - Crear nuevo artículo
-- `GET /api/qr/<id>` - Obtener código QR
-
-### Tracking
-- `GET /api/tracking/<id>` - Obtener historial de tracking
-- `POST /api/tracking` - Registrar nuevo movimiento
+✅ **Persistencia de Datos**
+- LocalStorage para almacenamiento
+- Backup y restauración de datos
+- Exportación de información
 
 ## 🛠️ Tecnologías Utilizadas
 
-**Backend:**
-- Flask (Framework web)
-- SQLAlchemy (ORM)
-- Pandas (Procesamiento de Excel)
-- QRCode (Generación de códigos QR)
+- **Frontend**: HTML5, CSS3, JavaScript (Vanilla)
+- **Mapas**: Leaflet.js
+- **Códigos QR**: QRCode.js
+- **Almacenamiento**: LocalStorage
+- **Diseño**: CSS Grid, Flexbox
 
-**Frontend:**
-- HTML5
-- CSS3
-- JavaScript (Vanilla)
-- Leaflet (Mapas interactivos)
-- OpenStreetMap (Datos cartográficos)
+## 📁 Estructura del Proyecto
 
-## 🔧 Configuración
-
-Edita `backend/config.py` para personalizar:
-- Puerto del servidor
-- Ubicación de la base de datos
-- Ruta de archivos Excel
-- Zoom y centro del mapa
-
-## 📦 Estados de Artículos
-
-- **en_almacen** 📍 - Artículo en almacén
-- **en_transito** 🚚 - Artículo en camino
-- **entregado** ✅ - Artículo entregado
-- **perdido** ❌ - Artículo no localizado
-
-## 🗺️ Región de Operación
-
-El sistema está configurado para operar en la **Península Ibérica**:
-- España (principalmente)
-- Portugal
-- Cobertura de coordenadas: 36°N - 43°N, 10°W - 4°E
-
-## 💡 Uso Básico
-
-### 1. Crear un nuevo artículo
-```bash
-curl -X POST http://localhost:5000/api/articulos \
-  -H "Content-Type: application/json" \
-  -d '{"nombre": "Paquete", "codigo": "PKG001", "ubicacion": "Almacén Madrid"}'
+```
+tracking-qr-system/
+├── index.html          # Página principal
+├── css/
+│   └── style.css       # Estilos globales
+├── js/
+│   ├── main.js         # Lógica principal
+│   └── map.js          # Funcionalidades del mapa
+├── README.md           # Este archivo
+└── .gitignore          # Archivos a ignorar
 ```
 
-### 2. Registrar movimiento
+## 🚀 Inicio Rápido
+
+### Opción 1: GitHub Pages (Recomendado)
+
+1. Fork este repositorio
+2. Ve a Settings → Pages
+3. Selecciona la rama `gh-pages-clean` como fuente
+4. Accede a `https://[usuario].github.io/tracking-qr-system`
+
+### Opción 2: Local
+
+1. Clona el repositorio:
 ```bash
-curl -X POST http://localhost:5000/api/tracking \
-  -H "Content-Type: application/json" \
-  -d '{"articulo_id": 1, "ubicacion": "Madrid", "latitud": 40.4168, "longitud": -3.7038, "estado": "en_transito"}'
+git clone https://github.com/sespinosad-beep/tracking-qr-system.git
+cd tracking-qr-system
 ```
 
-### 3. Obtener tracking
-```bash
-curl http://localhost:5000/api/tracking/1
+2. Abre `index.html` en tu navegador
+
+## 📚 Uso
+
+### Crear Artículo
+1. Haz clic en el botón "➕ Nuevo"
+2. Completa el formulario con los datos
+3. Haz clic en "Crear Artículo"
+4. Descarga el código QR generado
+
+### Actualizar Estado
+1. Selecciona un artículo
+2. Haz clic en "✏️ Editar"
+3. Selecciona el nuevo estado
+4. El historial se actualiza automáticamente
+
+### Ver Tracking
+1. Haz clic en "📍 Tracking" en cualquier artículo
+2. Visualiza el historial completo de movimientos
+3. Consulta la ubicación actual y todos los eventos
+
+### Usar Mapa
+1. Navega a la sección "🗺️ Mapa"
+2. Visualiza todos los artículos en la Península Ibérica
+3. Haz clic en los marcadores para detalles
+
+## 🎨 Personalización
+
+### Cambiar Colores
+Edita las variables CSS en `css/style.css`:
+```css
+:root {
+    --color-primary: #667eea;
+    --color-secondary: #764ba2;
+    /* ... más colores ... */
+}
 ```
 
-## 📈 Próximas Mejoras
+### Agregar Ubicaciones
+Edita la lista de localizaciones en `js/map.js`:
+```javascript
+const localizaciones = {
+    'Tu Ubicación': { lat: 40.4168, lng: -3.7038 },
+    // ... más ubicaciones ...
+};
+```
 
-- [ ] Autenticación de usuarios
-- [ ] Notificaciones en tiempo real (WebSockets)
-- [ ] Integración con GPS del camión
-- [ ] Reportes avanzados
-- [ ] App móvil nativa
-- [ ] Base de datos PostgreSQL
-- [ ] Docker para fácil despliegue
+## 💾 Exportar Datos
+
+- Los datos se guardan automáticamente en LocalStorage
+- Descarga el backup desde la consola del navegador
+- Exporta como JSON para procesamiento
+
+## 📱 Responsive
+
+✅ Optimizado para:
+- Desktop (1920px+)
+- Tablet (768px - 1024px)
+- Mobile (320px - 767px)
+
+## 🔒 Seguridad
+
+- Los datos se almacenan localmente en el navegador
+- Sin conexión a servidores externos (excepto CDN)
+- Código de cliente completamente seguro
+
+## 🤝 Contribuciones
+
+Las contribuciones son bienvenidas. Por favor:
+
+1. Fork el proyecto
+2. Crea una rama para tu característica
+3. Haz commit de tus cambios
+4. Push a la rama
+5. Abre un Pull Request
 
 ## 📄 Licencia
 
-MIT License - Libre para usar y modificar
+Este proyecto está bajo la licencia MIT.
 
-## 👥 Soporte
+## 👨‍💻 Autor
 
-Para reportar bugs o sugerencias, abre un issue en este repositorio.
+Desarrollado por **sespinosad-beep**
+
+## 📞 Soporte
+
+Para reportar problemas o sugerencias, abre un issue en GitHub.
 
 ---
 
-**¡Desarrollado con ❤️ para optimizar la gestión de artículos!**
+**Hecho con ❤️ para logística y tracking**

@@ -1,58 +1,33 @@
-# Python
-__pycache__/
-*.py[cod]
-*$py.class
-*.so
-.Python
-env/
-venv/
-ENV/
-build/
-develop-eggs/
-dist/
-downloads/
-eggs/
-.eggs/
-lib/
-lib64/
-parts/
-sdist/
-var/
-wheels/
-pip-wheel-metadata/
-share/python-wheels/
-*.egg-info/
-.installed.cfg
-*.egg
-PIPFILE.lock
+# Dependencies
+node_modules/
+package-lock.json
+yarn.lock
 
-# Flask
-instance/
-.webassets-cache
-
-# SQLite
-*.db
-*.sqlite
-*.sqlite3
-
-# IDE
-.vscode/
-.idea/
-*.swp
-*.swo
-*~
-.DS_Store
-
-# Environment variables
+# Environment
 .env
 .env.local
 .env.*.local
 
-# OS
-Thumbs.db
+# IDE
+.vscode/
+.idea/
+*.sublime-workspace
+*.sublime-project
 .DS_Store
 
-# Exports
-exports/
-*.xlsx
-!data/articulos.xlsx
+# Build
+dist/
+build/
+out/
+
+# Logs
+*.log
+logs/
+
+# Cache
+.cache/
+.eslintcache
+
+# Temp
+tmp/
+temp/
