@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Control de Artículos - Sistema QR Tracking</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- Navegación -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="navbar-content">
+                <h1>📦 Sistema QR Tracking</h1>
+                <div class="nav-buttons">
+                    <button onclick="mostrarSeccion('articulos')" class="nav-btn active">📋 Artículos</button>
+                    <button onclick="mostrarSeccion('mapa')" class="nav-btn">🗺️ Mapa</button>
+                    <button onclick="mostrarFormulario()" class="nav-btn btn-primary">➕ Nuevo</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Modal Nuevo Artículo -->
+        <div id="formulario" class="modal" style="display:none;">
+            <div class="modal-content">
+                <span class="close" onclick="cerrarFormulario()">&times;</span>
+                <h2>Crear Nuevo Artículo</h2>
+                <form id="nuevoArticuloForm" onsubmit="crearArticulo(event)">
+                    <div class="form-group">
+                        <label for="nombre">Nombre del Artículo *</label>
+                        <input type="text" id="nombre" placeholder="Ej: Paquete A" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="codigo">Código Único *</label>
+                        <input type="text" id="codigo" placeholder="Ej: PKG001" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="ubicacion">Ubicación</label>
+                        <input type="text" id="ubicacion" placeholder="Ej: Almacén Madrid">
+                    </div>
+                    <div class="form-group">
+                        <label for="cantidad">Cantidad</label>
+                        <input type="number" id="cantidad" value="1" min="1">
+                    </div>
+                    <div class="form-group">
+                        <label for="descripcion">Descripción</label>
+                        <textarea id="descripcion" placeholder="Detalles del artículo..."></textarea>
+                    </div>
+                    <button type="submit" class="btn-submit">Crear Artículo</button>
+                </form>
+                <div id="qrContainer" class="qr-resultado"></div>
+            </div>
+        </div>
+
+        <!-- Sección Artículos -->
+        <section id="articulos" class="seccion active">
+            <div class="seccion-header">
+                <h2>Artículos Registrados</h2>
+                <div class="filtros">
+                    <select id="filtroEstado" onchange="filtrarArticulos()">
+                        <option value="">Todos los estados</option>
+                        <option value="en_almacen">En Almacén</option>
+                        <option value="en_transito">En Tránsito</option>
+                        <option value="entregado">Entregado</option>
+                        <option value="perdido">Perdido</option>
+                    </select>
+                    <input type="text" id="buscarCodigo" placeholder="Buscar por código..." onkeyup="buscarArticulos()">
+                </div>
+            </div>
+            <div id="articulosList" class="grid-articulos"></div>
+        </section>
+
+        <!-- Sección Mapa -->
+        <section id="mapa" class="seccion" style="display:none;">
+            <h2>Tracking en Tiempo Real - Península Ibérica</h2>
+            <div id="map" class="mapa-container"></div>
+            <div id="leyenda-mapa" class="leyenda-mapa">
+                <div class="leyenda-item">
+                    <span class="marcador marcador-almacen"></span>
+                    <span>En Almacén</span>
+                </div>
+                <div class="leyenda-item">
+                    <span class="marcador marcador-transito"></span>
+                    <span>En Tránsito</span>
+                </div>
+                <div class="leyenda-item">
+                    <span class="marcador marcador-entregado"></span>
+                    <span>Entregado</span>
+                </div>
+                <div class="leyenda-item">
+                    <span class="marcador marcador-perdido"></span>
+                    <span>Perdido</span>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Modal Detalle Tracking -->
+    <div id="modalTracking" class="modal" style="display:none;">
+        <div class="modal-content modal-grande">
+            <span class="close" onclick="cerrarModalTracking()">&times;</span>
+            <h2 id="trackingTitulo">Tracking del Artículo</h2>
+            <div id="trackingRuta" class="tracking-ruta"></div>
+            <div id="trackingHistorial" class="tracking-historial"></div>
+        </div>
+    </div>
+
+    <!-- Toast Notificaciones -->
+    <div id="toast" class="toast"></div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="js/main.js"></script>
+    <script src="js/map.js"></script>
+</body>
+</html>
