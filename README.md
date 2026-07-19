@@ -1,179 +1,97 @@
-# 📦 Sistema de Control de Artículos con QR - Tracking Peninsula Ibérica
+# 📝 Todo List - GitHub Pages
 
-Aplicación web completa para gestionar artículos, generar códigos QR y rastrear su ubicación en tiempo real a través de la Península Ibérica.
+**¡Bienvenido a tu aplicación de lista de tareas!**
 
-## 🎯 Características
+🌐 **Accede en:** https://sespinosad-beep.github.io/tracking-qr-system
 
-- ✅ **Generación de códigos QR** para cada artículo
-- ✅ **Base de datos basada en Excel** para importación/exportación
-- ✅ **Tracking en tiempo real** con mapa interactivo
-- ✅ **Visualización de ruta** del camión en la Península Ibérica
-- ✅ **Estados de artículos**: En almacén, En tránsito, Entregado, Perdido
-- ✅ **Historial completo** de movimientos
-- ✅ **Interfaz responsiva** para web y móvil
+## ✨ Características
 
-## 📋 Estructura del Proyecto
+✅ **Crear, editar y eliminar tareas**  
+✅ **Categorizar tareas** (Trabajo, Personal, Compras, Salud)  
+✅ **Establecer prioridades** (Alta, Media, Baja)  
+✅ **Fechas de vencimiento** con alertas visuales  
+✅ **Búsqueda y filtros** en tiempo real  
+✅ **Almacenamiento local** - Tus datos en tu navegador  
+✅ **Modo oscuro/claro** automático  
+✅ **Exportar/Importar tareas** en JSON  
+✅ **Estadísticas en tiempo real**  
+✅ **Totalmente responsivo** para móvil, tablet y PC  
 
-```
-tracking-qr-system/
-├── backend/
-│   ├── app.py                 # Servidor principal Flask
-│   ├── config.py              # Configuración de la aplicación
-│   ├── models.py              # Modelos de base de datos
-│   ├── requirements.txt        # Dependencias Python
-│   ├── routes/
-│   │   ├── articulos.py       # Rutas para gestión de artículos
-│   │   ├── tracking.py        # Rutas para tracking
-│   │   └── qr.py              # Generación de códigos QR
-│   └── database/
-│       └── excel_handler.py   # Manejo de archivos Excel
-├── frontend/
-│   ├── index.html             # Página principal
-│   ├── css/
-│   │   └── style.css          # Estilos globales
-│   ├── js/
-│   │   ├── main.js            # Lógica principal
-│   │   ├── qr.js              # Manejo de QR
-│   │   └── map.js             # Mapa con Leaflet
-│   └── assets/                # Imágenes y recursos
-├── data/
-│   └── articulos.xlsx         # Plantilla de datos Excel
-├── .gitignore
-└── README.md
-```
+## 🚀 ¿Cómo funciona?
 
-## 🚀 Instalación y Ejecución
+### Crear una tarea
+1. Escribe el título de la tarea
+2. (Opcional) Añade categoría, prioridad y fecha
+3. (Opcional) Escribe una descripción detallada
+4. Presiona **Enter** o haz clic en **Agregar**
 
-### Backend (Python)
+### Gestionar tareas
+- ✓ Marca como completada haciendo clic en la casilla
+- 🗑️ Elimina tareas con el botón de papelera
+- 🔍 Busca tareas por título o descripción
+- 📊 Filtra por estado, prioridad o fecha
 
-1. **Instala las dependencias:**
-```bash
-cd backend
-pip install -r requirements.txt
-```
+### Configuración
+- 🌙 Cambia entre tema claro y oscuro
+- ⚙️ Personaliza el tamaño de fuente
+- 📥 Exporta tus tareas como backup
+- 📤 Importa tareas desde otro archivo
 
-2. **Ejecuta el servidor:**
-```bash
-python app.py
-```
+## 💾 Almacenamiento
 
-El servidor estará disponible en `http://localhost:5000`
+Todas tus tareas se guardan automáticamente en **localStorage** de tu navegador:
+- **Sin servidor necesario** ✅
+- **Privacidad total** ✅
+- **Datos persistentes** ✅
+- **Sincronización automática** ✅
 
-### Frontend (Web)
+⚠️ **Nota:** Si limpias el caché del navegador, los datos se perderán. ¡Usa la función Exportar para hacer backup!
 
-1. **Abre en tu navegador:**
-```bash
-cd frontend
-# Abre index.html directamente o usa un servidor local
-python -m http.server 8000
-```
+## 📱 Compatible con
 
-Accede a `http://localhost:8000`
+- ✅ Chrome/Chromium
+- ✅ Firefox
+- ✅ Safari
+- ✅ Edge
+- ✅ Navegadores móviles
 
-## 📊 Base de Datos Excel
+## 🎨 Características especiales
 
-La plantilla `data/articulos.xlsx` debe tener las siguientes columnas:
+### Indicadores visuales
+- 🔴 Alta prioridad en rojo
+- 🟡 Prioridad media en naranja
+- 🟢 Baja prioridad en verde
+- ⚠️ Tareas vencidas destacadas
+- ✓ Tareas completadas en gris
 
-| nombre | código | ubicacion | cantidad | estado |
-|--------|--------|-----------|----------|--------|
-| Paquete A | PKG001 | Almacén 1 | 5 | en_almacen |
-| Paquete B | PKG002 | Almacén 2 | 3 | en_almacen |
+### Filtros inteligentes
+- **Todas** - Muestra todas las tareas
+- **Pendientes** - Solo tareas sin completar
+- **Completadas** - Solo tareas terminadas
+- **Alta prioridad** - Solo tareas importantes
+- **Hoy** - Solo tareas de hoy
 
-## 🗺️ Mapa de Tracking
+### Estadísticas
+- Total de tareas
+- Tareas completadas
+- Tareas pendientes
+- Porcentaje de progreso
 
-El sistema incluye un mapa interactivo que:
-- Muestra la ubicación actual de cada artículo
-- Rastrea el recorrido del camión
-- Utiliza coordenadas GPS en tiempo real
-- Se enfoca en la Península Ibérica
+## 🛠️ Desarrollo futuro
 
-## 📱 API Endpoints
-
-### Artículos
-- `GET /api/articulos` - Obtener todos los artículos
-- `POST /api/articulos` - Crear nuevo artículo
-- `GET /api/qr/<id>` - Obtener código QR
-
-### Tracking
-- `GET /api/tracking/<id>` - Obtener historial de tracking
-- `POST /api/tracking` - Registrar nuevo movimiento
-
-## 🛠️ Tecnologías Utilizadas
-
-**Backend:**
-- Flask (Framework web)
-- SQLAlchemy (ORM)
-- Pandas (Procesamiento de Excel)
-- QRCode (Generación de códigos QR)
-
-**Frontend:**
-- HTML5
-- CSS3
-- JavaScript (Vanilla)
-- Leaflet (Mapas interactivos)
-- OpenStreetMap (Datos cartográficos)
-
-## 🔧 Configuración
-
-Edita `backend/config.py` para personalizar:
-- Puerto del servidor
-- Ubicación de la base de datos
-- Ruta de archivos Excel
-- Zoom y centro del mapa
-
-## 📦 Estados de Artículos
-
-- **en_almacen** 📍 - Artículo en almacén
-- **en_transito** 🚚 - Artículo en camino
-- **entregado** ✅ - Artículo entregado
-- **perdido** ❌ - Artículo no localizado
-
-## 🗺️ Región de Operación
-
-El sistema está configurado para operar en la **Península Ibérica**:
-- España (principalmente)
-- Portugal
-- Cobertura de coordenadas: 36°N - 43°N, 10°W - 4°E
-
-## 💡 Uso Básico
-
-### 1. Crear un nuevo artículo
-```bash
-curl -X POST http://localhost:5000/api/articulos \
-  -H "Content-Type: application/json" \
-  -d '{"nombre": "Paquete", "codigo": "PKG001", "ubicacion": "Almacén Madrid"}'
-```
-
-### 2. Registrar movimiento
-```bash
-curl -X POST http://localhost:5000/api/tracking \
-  -H "Content-Type: application/json" \
-  -d '{"articulo_id": 1, "ubicacion": "Madrid", "latitud": 40.4168, "longitud": -3.7038, "estado": "en_transito"}'
-```
-
-### 3. Obtener tracking
-```bash
-curl http://localhost:5000/api/tracking/1
-```
-
-## 📈 Próximas Mejoras
-
-- [ ] Autenticación de usuarios
-- [ ] Notificaciones en tiempo real (WebSockets)
-- [ ] Integración con GPS del camión
-- [ ] Reportes avanzados
-- [ ] App móvil nativa
-- [ ] Base de datos PostgreSQL
-- [ ] Docker para fácil despliegue
+- [ ] Drag & drop para reordenar
+- [ ] Subtareas
+- [ ] Recordatorios
+- [ ] PWA (App móvil instalable)
+- [ ] Sincronización en la nube
+- [ ] Colaboración entre dispositivos
 
 ## 📄 Licencia
 
-MIT License - Libre para usar y modificar
-
-## 👥 Soporte
-
-Para reportar bugs o sugerencias, abre un issue en este repositorio.
+MIT - Libre para usar y modificar
 
 ---
 
-**¡Desarrollado con ❤️ para optimizar la gestión de artículos!**
+**¿Necesitas ayuda?** Abre un issue en el repositorio: https://github.com/sespinosad-beep/tracking-qr-system
+
+**¡Haz que tu día sea más productivo!** 🚀✨
